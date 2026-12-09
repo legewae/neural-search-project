@@ -1,0 +1,17 @@
+# окружение
+.venv/
+__pycache__/
+*.pyc
+
+# артефакты индекса и кэш модели
+artifacts/
+fastembed_cache/
+.hf_cache/
+
+# служебное
+tmp/
+.pytest_cache/
+.ruff_cache/
+
+# секреты
+.env
