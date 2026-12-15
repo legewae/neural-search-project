@@ -1,0 +1,130 @@
+# Датасет оценки: 40 запросов.
+# type: situation (бытовое описание), glossary (термин), number (номер статьи).
+# relevant: id документов, которые обязаны попасть в топ-5.
+# Для ситуаций релевантны и статья, и разбор, который её объясняет.
+
+# --- ситуации ---
+- query: "украл телефон в магазине за 15 тысяч"
+  type: situation
+  relevant: [uk-158, guide-theft-or-petty]
+- query: "украл шоколадку за 300 рублей"
+  type: situation
+  relevant: [koap-7-27, guide-theft-or-petty]
+- query: "пьяный сел за руль в первый раз"
+  type: situation
+  relevant: [koap-12-8, guide-drunk-driving]
+- query: "пьяный за рулём второй раз"
+  type: situation
+  relevant: [uk-264-1, guide-drunk-driving]
+- query: "попал в ДТП, погиб человек"
+  type: situation
+  relevant: [uk-264, guide-fatal-accident]
+- query: "сбил пешехода, тяжкий вред здоровью"
+  type: situation
+  relevant: [uk-264, guide-fatal-accident]
+- query: "ударил соседа, побои без вреда здоровью"
+  type: situation
+  relevant: [koap-6-1-1, guide-battery]
+- query: "снова избил жену после штрафа за побои"
+  type: situation
+  relevant: [uk-116-1, guide-battery]
+- query: "ударил ножом, тяжкий вред здоровью"
+  type: situation
+  relevant: [uk-111]
+- query: "угрожал убийством"
+  type: situation
+  relevant: [uk-119, guide-threat]
+- query: "не заплатил штраф вовремя"
+  type: situation
+  relevant: [koap-20-25, guide-unpaid-fine]
+- query: "ездил без прав"
+  type: situation
+  relevant: [koap-12-7, guide-no-license]
+- query: "не выполнил требование полицейского"
+  type: situation
+  relevant: [koap-19-3, guide-disobedience]
+- query: "оскорбил полицейского"
+  type: situation
+  relevant: [uk-319, guide-authority-violence]
+- query: "хранил наркотики без цели сбыта"
+  type: situation
+  relevant: [uk-228, guide-drugs]
+- query: "продал наркотики"
+  type: situation
+  relevant: [uk-228-1, guide-drugs]
+- query: "выпил пиво в парке"
+  type: situation
+  relevant: [koap-20-20, guide-drinking-in-public]
+- query: "вышел пьяный на улицу"
+  type: situation
+  relevant: [koap-20-21, guide-drinking-in-public]
+- query: "мошенник обманул по телефону"
+  type: situation
+  relevant: [uk-159, guide-fraud]
+- query: "отобрал сумку из рук"
+  type: situation
+  relevant: [uk-161, guide-robbery]
+
+# --- термины ---
+- query: "что такое крупный размер"
+  type: glossary
+  relevant: [term-krupny-razmer]
+- query: "что такое особо крупный размер"
+  type: glossary
+  relevant: [term-osobo-krupny-razmer]
+- query: "что такое состав правонарушения"
+  type: glossary
+  relevant: [term-sostav]
+- query: "что такое презумпция невиновности"
+  type: glossary
+  relevant: [term-prezumptsiya-nevinovnosti]
+- query: "что такое необходимая оборона"
+  type: glossary
+  relevant: [term-neobkhodimaya-oborona]
+- query: "что такое соучастие"
+  type: glossary
+  relevant: [term-souchastie]
+- query: "что такое умысел"
+  type: glossary
+  relevant: [term-umysel]
+- query: "что такое неосторожность"
+  type: glossary
+  relevant: [term-neostorozhnost]
+- query: "что такое административное правонарушение"
+  type: glossary
+  relevant: [term-administrativnoe-pravonarushenie]
+- query: "что такое срок давности"
+  type: glossary
+  relevant: [term-srok-davnosti]
+
+# --- номера статей ---
+- query: "ст. 158 УК"
+  type: number
+  relevant: [uk-158]
+- query: "264 ч 3"
+  type: number
+  relevant: [uk-264]
+- query: "20.25 КоАП"
+  type: number
+  relevant: [koap-20-25]
+- query: "12.8 КоАП"
+  type: number
+  relevant: [koap-12-8]
+- query: "статья 111 УК РФ"
+  type: number
+  relevant: [uk-111]
+- query: "7.27"
+  type: number
+  relevant: [koap-7-27]
+- query: "ст 116"
+  type: number
+  relevant: [uk-116]
+- query: "6.1.1"
+  type: number
+  relevant: [koap-6-1-1]
+- query: "119 УК"
+  type: number
+  relevant: [uk-119]
+- query: "12.36.1"
+  type: number
+  relevant: [koap-12-36-1]
