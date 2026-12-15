@@ -4,33 +4,73 @@
 
 Опишите ситуацию своими словами или введите номер статьи — «Норма» найдёт
 нужную норму, покажет санкцию и условия и даст ссылку на официальный текст.
-По кнопке — объяснение простыми словами.
-
 Это справочник, а не юридическая консультация.
 
 ## Статус
 
-В разработке. Корпус: 151 статья (УК РФ — 82, КоАП РФ — 69), 15 разборов и
-10 терминов. Валидатор корпуса проходит без ошибок.
+В разработке. Готовы корпус (176 документов), поиск (BM25, нейронный, гибрид)
+и оценка качества. Следующий этап — сайт и RAG.
 Полный план — [docs/work-plan.md](docs/work-plan.md).
+
+## Как работает поиск
+
+Подробно и простыми словами — [docs/how-search-works.md](docs/how-search-works.md).
+Коротко: запрос превращается в вектор моделью `e5-large`, сравнивается с
+векторами документов по косинусной близости; параллельно работает BM25 по
+словам; результаты объединяются алгоритмом RRF.
+
+## Результаты
+
+40 запросов (20 ситуаций, 10 терминов, 10 номеров статей):
+
+| метод | recall@5 | MRR |
+|---|---|---|
+| neural (e5-large) | 0.775 | 0.637 |
+| bm25 | 0.637 | 0.618 |
+| **hybrid (RRF)** | **0.812** | **0.742** |
+
+Почему выбрана e5-large, а не MiniLM или mpnet — [docs/model-comparison.md](docs/model-comparison.md).
 
 ## Стек
 
 - Python 3.12
-- `fastembed` + `intfloat/multilingual-e5-large` — эмбеддинги через ONNX
-- numpy-индекс, свой BM25, гибрид через RRF
-- FastAPI + Jinja2
+- `fastembed` + `intfloat/multilingual-e5-large` — эмбеддинги через ONNX, без torch
+- numpy-индекс, свой BM25 со стеммингом, гибрид через RRF
+- FastAPI + Jinja2 (следующий этап)
 - OpenRouter / DeepSeek для объяснения простыми словами
+
+## Быстрый старт
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe scripts\build_index.py   # скачает модель ~2.2 ГБ
+```
+
+Поиск из консоли:
+
+```powershell
+.venv\Scripts\python.exe scripts\search.py "попал в дтп погиб человек"
+.venv\Scripts\python.exe scripts\search.py "264 ч 3" --mode bm25
+.venv\Scripts\python.exe scripts\search.py "кража" --code uk --article 158
+```
+
+Оценка:
+
+```powershell
+.venv\Scripts\python.exe scripts\evaluate.py
+```
 
 ## Структура
 
 ```
-data/articles/   статьи кодексов в YAML
+data/articles/   статьи кодексов в YAML (151)
+data/guides/     разборы ситуаций (15)
+data/glossary/   термины (10)
+data/eval/       датасет оценки, 40 запросов
 data/raw/        скачанный HTML (в git не попадает)
-docs/            домен, источники, план
-scripts/         загрузчик статей и другие скрипты
+docs/            домен, источники, план, как работает поиск, выбор моделей
+scripts/         загрузчик, валидатор, сборка индекса, поиск, оценка
+src/             корпус, чанкинг, BM25, эмбеддинги, индекс, гибридный поиск
+artifacts/       индекс и отчёт оценки (генерируется)
 ```
-
-## Запуск
-
-_Появится после первого рабочего прототипа._
