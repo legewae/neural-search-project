@@ -8,6 +8,9 @@ artifacts/
 fastembed_cache/
 .hf_cache/
 
+# сырьё парсера: скачанный HTML
+data/raw/
+
 # служебное
 tmp/
 .pytest_cache/
