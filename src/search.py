@@ -19,6 +19,8 @@ def is_number_query(query: str) -> bool:
     for token in re.findall(r"[а-яёa-z]+|[\d.]+", query.lower()):
         if token in NUMBER_WORDS:
             continue
+        if not any(char.isalnum() for char in token):
+            continue
         if not re.fullmatch(r"\d+(?:\.\d+)*", token):
             return False
     return True
@@ -62,6 +64,7 @@ class Searcher:
         index=None,
         embedder=None,
         bm25: BM25 | None = None,
+        bm25_weight: float = 0.5,
     ) -> None:
         self.documents = documents
         self.by_id = {document.id: document for document in documents}
@@ -69,6 +72,7 @@ class Searcher:
         self.index = index
         self.embedder = embedder
         self.bm25 = bm25 or BM25([chunk.text for chunk in self.chunks])
+        self.bm25_weight = bm25_weight
 
     # --- ранжирование на уровне документов ---
 
@@ -117,11 +121,24 @@ class Searcher:
             for rank, (doc_id, _score) in enumerate(neural, start=1):
                 scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (60 + rank)
             for rank, (doc_id, _score) in enumerate(lexical, start=1):
-                scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (60 + rank)
+                scores[doc_id] = scores.get(doc_id, 0.0) + self.bm25_weight / (60 + rank)
             ranking = sorted(scores.items(), key=lambda item: item[1], reverse=True)
 
         hits: list[Hit] = []
         number_query = is_number_query(query)
+        if number_query:
+            numbers = set(re.findall(r"\d+(?:\.\d+)*", query))
+            exact = [
+                doc_id
+                for doc_id, _score in ranking
+                if self.by_id.get(doc_id) is not None
+                and self.by_id[doc_id].type == "article"
+                and str(self.by_id[doc_id].meta.get("article", "")) in numbers
+            ]
+            if exact:
+                ranking = [
+                    (doc_id, score) for doc_id, score in ranking if doc_id in exact
+                ]
         for doc_id, score in ranking:
             document = self.by_id.get(doc_id)
             if document is None or not _matches(document, code, article):
