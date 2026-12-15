@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}{{ doc.title }}{% endblock %}
+
+{% block content %}
+<p class="crumbs"><a href="/catalog">Каталог</a> / {{ meta.code }}</p>
+
+<article class="doc">
+  <header class="doc-head">
+    <p class="eyebrow">{{ meta.code }} · статья {{ meta.article }}</p>
+    <h1>{{ meta.title }}</h1>
+    <p class="muted">Редакция от {{ meta.redaction }}</p>
+    <div class="links">
+      <a class="link-btn" href="{{ meta.source_url }}" target="_blank" rel="noopener">Источник</a>
+      {% if meta.official_url %}
+        <a class="link-btn ghost" href="{{ meta.official_url }}" target="_blank" rel="noopener">Официальный текст</a>
+      {% endif %}
+    </div>
+  </header>
+
+  {% for part in meta.parts %}
+    <section class="part-card">
+      <h2>Часть {{ part.part }}</h2>
+      <p class="disposition">{{ part.disposition }}</p>
+      {% if part.sanction %}
+        <p class="sanction"><span>Санкция.</span> {{ part.sanction }}</p>
+      {% endif %}
+    </section>
+  {% endfor %}
+
+  {% if meta.notes %}
+    <section class="notes">
+      <h2>Примечания</h2>
+      <p>{{ meta.notes }}</p>
+    </section>
+  {% endif %}
+
+  {% if guides or terms %}
+    <section class="related">
+      {% if guides %}
+        <h2>Разборы по теме</h2>
+        <ul>
+          {% for guide in guides %}
+            <li><a href="/doc/{{ guide.id }}">{{ guide.title }}</a></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      {% if terms %}
+        <h2>Термины</h2>
+        <ul>
+          {% for term in terms %}
+            <li><a href="/doc/{{ term.id }}">{{ term.title }}</a></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  <p class="disclaimer">
+    Справочная информация. Не является юридической консультацией.
+    Проверьте актуальную редакцию по ссылке на источник.
+  </p>
+</article>
+{% endblock %}

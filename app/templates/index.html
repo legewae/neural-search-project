@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Правовой справочник</p>
+  <h1>Найдите норму по описанию ситуации</h1>
+  <p class="lead">
+    «Попал в ДТП, погиб человек» или «264 ч 3» — «Норма» найдёт статью, покажет
+    санкцию и условия и отправит к официальному тексту.
+  </p>
+
+  <form class="search" action="/search" method="get">
+    <input type="search" name="q" placeholder="Опишите ситуацию или введите номер статьи" autofocus>
+    <button type="submit" name="style" value="pro" class="btn">Справочно</button>
+    <button type="submit" name="style" value="plain" class="btn ghost">Простыми словами</button>
+  </form>
+
+  <div class="chips">
+    <span class="chips-label">Например:</span>
+    {% for example in examples %}
+      <a class="chip" href="/search?q={{ example|urlencode }}">{{ example }}</a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="stats">
+  <div class="stat"><b>{{ stats.articles }}</b><span>статей кодексов</span></div>
+  <div class="stat"><b>{{ stats.guides }}</b><span>разборов ситуаций</span></div>
+  <div class="stat"><b>{{ stats.terms }}</b><span>терминов</span></div>
+  <div class="stat"><b>2</b><span>режима подачи</span></div>
+</section>
+
+<section class="how">
+  <h2>Как это работает</h2>
+  <div class="how-grid">
+    <div class="how-card">
+      <span class="num">1</span>
+      <h3>Обычный язык</h3>
+      <p>Пишите так, как рассказали бы ситуацию: без юридических терминов.</p>
+    </div>
+    <div class="how-card">
+      <span class="num">2</span>
+      <h3>Смысловой поиск</h3>
+      <p>Вопрос превращается в вектор и сравнивается с векторами документов.</p>
+    </div>
+    <div class="how-card">
+      <span class="num">3</span>
+      <h3>Точные номера</h3>
+      <p>BM25 находит статьи по номерам, гибрид объединяет оба поиска.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

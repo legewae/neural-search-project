@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Каталог — Норма{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Каталог</h1>
+<p class="lead small">
+  {{ stats.articles }} статей, {{ stats.guides }} разборов, {{ stats.terms }} терминов.
+</p>
+
+<form class="search compact" action="/search" method="get">
+  <input type="search" name="q" placeholder="Поиск по каталогу…">
+  <button type="submit" class="btn">Найти</button>
+</form>
+
+<section class="group">
+  <h2>Уголовный кодекс <span class="count">{{ uk|length }}</span></h2>
+  <ul class="catalog-list">
+    {% for doc in uk %}
+      <li>
+        <span class="art-no">{{ doc.meta.article }}</span>
+        <a href="/doc/{{ doc.id }}">{{ doc.meta.title }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="group">
+  <h2>Кодекс об административных правонарушениях <span class="count">{{ koap|length }}</span></h2>
+  <ul class="catalog-list">
+    {% for doc in koap %}
+      <li>
+        <span class="art-no">{{ doc.meta.article }}</span>
+        <a href="/doc/{{ doc.id }}">{{ doc.meta.title }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="group">
+  <h2>Разборы ситуаций <span class="count">{{ guides|length }}</span></h2>
+  <ul class="catalog-list">
+    {% for doc in guides %}
+      <li><a href="/doc/{{ doc.id }}">{{ doc.title }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="group">
+  <h2>Термины <span class="count">{{ terms|length }}</span></h2>
+  <ul class="catalog-list">
+    {% for doc in terms %}
+      <li><a href="/doc/{{ doc.id }}">{{ doc.title }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block title %}Не найдено{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Документ не найден</h1>
+<p class="lead small">В корпусе нет документа с идентификатором <code>{{ doc_id }}</code>.</p>
+<p><a class="chip" href="/catalog">Открыть каталог</a></p>
+{% endblock %}

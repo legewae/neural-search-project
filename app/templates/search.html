@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}{{ query }} — поиск{% endblock %}
+
+{% block content %}
+<form class="search compact" action="/search" method="get">
+  <input type="search" name="q" value="{{ query }}">
+  <input type="hidden" name="mode" value="{{ mode }}">
+  <input type="hidden" name="style" value="{{ style }}">
+  <input type="hidden" name="code" value="{{ code }}">
+  <button type="submit" class="btn">Найти</button>
+</form>
+
+<div class="toolbar">
+  <div class="group">
+    <span class="group-label">Поиск:</span>
+    <a class="chip {% if mode == 'hybrid' %}on{% endif %}"
+       href="/search?q={{ query|urlencode }}&mode=hybrid&style={{ style }}&code={{ code }}">Гибрид</a>
+    <a class="chip {% if mode == 'neural' %}on{% endif %}"
+       href="/search?q={{ query|urlencode }}&mode=neural&style={{ style }}&code={{ code }}">Нейро</a>
+    <a class="chip {% if mode == 'bm25' %}on{% endif %}"
+       href="/search?q={{ query|urlencode }}&mode=bm25&style={{ style }}&code={{ code }}">BM25</a>
+  </div>
+  <div class="group">
+    <span class="group-label">Подача:</span>
+    <a class="chip {% if style == 'pro' %}on{% endif %}"
+       href="/search?q={{ query|urlencode }}&mode={{ mode }}&style=pro&code={{ code }}">Справочно</a>
+    <a class="chip {% if style == 'plain' %}on{% endif %}"
+       href="/search?q={{ query|urlencode }}&mode={{ mode }}&style=plain&code={{ code }}">Простыми словами</a>
+  </div>
+  <div class="group">
+    <span class="group-label">Кодекс:</span>
+    <a class="chip {% if not code %}on{% endif %}"
+       href="/search?q={{ query|urlencode }}&mode={{ mode }}&style={{ style }}">Все</a>
+    <a class="chip {% if code == 'uk' %}on{% endif %}"
+       href="/search?q={{ query|urlencode }}&mode={{ mode }}&style={{ style }}&code=uk">УК</a>
+    <a class="chip {% if code == 'koap' %}on{% endif %}"
+       href="/search?q={{ query|urlencode }}&mode={{ mode }}&style={{ style }}&code=koap">КоАП</a>
+  </div>
+</div>
+
+{% if hits %}
+  <p class="found">Найдено: {{ hits|length }}</p>
+  {% for hit in hits %}
+    <article class="card">
+      <div class="card-meta">
+        {% if hit.doc_type == 'article' %}
+          <span class="badge">Статья</span>
+        {% elif hit.doc_type == 'guide' %}
+          <span class="badge badge-guide">Разбор</span>
+        {% else %}
+          <span class="badge badge-term">Термин</span>
+        {% endif %}
+        {% if hit.part %}<span class="part-hint">часть {{ hit.part }}</span>{% endif %}
+        <span class="score">{{ "%.3f"|format(hit.score) }}</span>
+      </div>
+      <h2><a href="/doc/{{ hit.doc_id }}">{{ hit.title }}</a></h2>
+      <p class="snippet">{{ hit.snippet }}…</p>
+    </article>
+  {% endfor %}
+{% else %}
+  <p class="empty">Ничего не найдено. Попробуйте описать ситуацию иначе.</p>
+{% endif %}
+{% endblock %}

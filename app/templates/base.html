@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Норма — правовой справочник{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="/">Норма<span>.</span></a>
+      <nav class="nav">
+        <a href="/">Поиск</a>
+        <a href="/catalog">Каталог</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p>Справочная информация. Не является юридической консультацией.</p>
+      <p>Проверяйте актуальную редакцию по ссылке на источник.</p>
+    </div>
+  </footer>
+</body>
+</html>
