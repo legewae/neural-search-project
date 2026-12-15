@@ -50,6 +50,34 @@ CODES = {
     },
 }
 
+TARGETS = {
+    "uk": [
+        "105", "109", "110", "111", "112", "115", "116", "116.1", "117", "118",
+        "119", "122", "125", "126", "127", "128", "128.1", "131", "132", "133",
+        "134", "135", "137", "138", "139", "157",
+        "158", "158.1", "159", "159.1", "159.2", "159.3", "159.5", "159.6", "160", "161",
+        "162", "163", "164", "165", "166", "167", "168",
+        "171", "171.1", "172", "174", "174.1", "175", "177", "178", "186", "187",
+        "222", "222.1", "223", "228", "228.1", "228.2", "228.3", "230", "231",
+        "232", "234", "238",
+        "264", "264.1", "264.2", "264.3", "266", "267", "267.1", "268",
+        "317", "318", "319", "322", "327", "327.1", "328", "330", "330.1",
+    ],
+    "koap": [
+        "12.1", "12.2", "12.3", "12.7", "12.8", "12.9", "12.10", "12.12", "12.13",
+        "12.14", "12.15", "12.16", "12.17", "12.18", "12.19", "12.20", "12.21",
+        "12.21.1", "12.22", "12.23", "12.24", "12.25", "12.26", "12.27", "12.28",
+        "12.29", "12.30", "12.31", "12.32", "12.33", "12.34", "12.35",
+        "12.36.1", "12.37",
+        "19.3", "19.4", "19.5", "19.7", "19.13", "19.20", "19.35",
+        "20.1", "20.2", "20.5", "20.6.1", "20.7", "20.10", "20.11", "20.18",
+        "20.19", "20.20", "20.21", "20.22", "20.25", "20.26", "20.27", "20.28",
+        "20.31",
+        "6.1.1", "6.8", "6.9", "7.17", "7.19", "7.21", "7.22", "7.23", "7.24",
+        "7.27", "7.27.1",
+    ],
+}
+
 BLOCK_TAGS = {
     "p", "div", "br", "li", "tr", "h1", "h2", "h3", "h4", "h5", "table", "section",
 }
@@ -57,6 +85,7 @@ BLOCK_TAGS = {
 PART_RE = re.compile(r"^(\d+(?:\.\d+)?)\.\s+(.*)$")
 NOTE_RE = re.compile(r"^Примечани[ея][.:]?\s*(.*)$", re.IGNORECASE)
 SANCTION_RE = re.compile(r"^(-?\s*)?(наказыва\w+|влеч\w+)\b", re.IGNORECASE)
+INLINE_SANCTION_RE = re.compile(r"\s[-–—]\s*(?=(?:влеч|наказыва)\w+)", re.IGNORECASE)
 TITLE_RE = r"Статья\s+{number}\.\s*(.+)"
 NOISE_PREFIXES = (
     "(в ред.",
@@ -161,7 +190,7 @@ def parse_article(html: str, code_name: str, number: str) -> dict:
     title_pattern = re.compile(TITLE_RE.format(number=re.escape(number)))
     while position < len(lines):
         line = lines[position]
-        if line.startswith("Подготовлены редакции"):
+        if line.startswith(("Подготовлены редакции", "Подготовлена редакция")):
             position += 1
             continue
         if line.startswith('"') or line.startswith("(ред."):
@@ -232,6 +261,14 @@ def parse_article(html: str, code_name: str, number: str) -> dict:
     for part in parts:
         for key in ("disposition", "sanction"):
             part[key] = re.sub(r"\s+", " ", part[key]).strip(" -")
+
+    # Санкция может начинаться в середине строки: «..., - влечет ...».
+    for part in parts:
+        if not part["sanction"]:
+            marker = INLINE_SANCTION_RE.search(part["disposition"])
+            if marker:
+                part["sanction"] = part["disposition"][marker.end() :].strip()
+                part["disposition"] = part["disposition"][: marker.start()].strip(" -–—")
 
     # Части, утратившие силу, в корпусе не нужны: они не отвечают на запросы.
     parts = [
@@ -313,6 +350,7 @@ def main() -> int:
     parser.add_argument("--code", choices=sorted(CODES), required=True)
     parser.add_argument("--articles", help="список номеров через запятую")
     parser.add_argument("--pilot", action="store_true", help="взять пилотный набор")
+    parser.add_argument("--all", action="store_true", help="взять полный список статей")
     parser.add_argument("--toc-only", action="store_true", help="только показать оглавление")
     parser.add_argument("--debug-lines", action="store_true", help="показать первые строки страницы")
     parser.add_argument("--delay", type=float, default=1.5, help="пауза между запросами")
@@ -338,12 +376,14 @@ def main() -> int:
             print(f"  {number:<8} {toc[number]}")
         return 0
 
-    if args.pilot:
+    if args.all:
+        wanted = TARGETS[args.code]
+    elif args.pilot:
         wanted = code["pilot"]
     elif args.articles:
         wanted = [item.strip() for item in args.articles.split(",") if item.strip()]
     else:
-        parser.error("укажите --articles, --pilot или --toc-only")
+        parser.error("укажите --articles, --pilot, --all или --toc-only")
 
     if args.limit:
         wanted = wanted[: args.limit]
@@ -373,6 +413,10 @@ def main() -> int:
             parsed = parse_article(html, code["name"], number)
         except ValueError as error:
             print(f"[{index}/{len(wanted)}] {number}: НЕ РАЗОБРАНО {error}")
+            continue
+
+        if parsed["title"].startswith("Утратил") or not parsed["parts"]:
+            print(f"[{index}/{len(wanted)}] {number}: УТРАТИЛА СИЛУ, пропущено")
             continue
 
         payload = {
