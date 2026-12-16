@@ -361,6 +361,52 @@ a.btn { display: inline-block; text-decoration: none; line-height: 1.2; }
 
 .sources-hint { color: var(--muted); font-size: 13px; margin: -6px 0 12px; }
 
+/* ожидание ответа модели */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(27, 36, 48, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.loading-overlay[hidden] { display: none; }
+
+.loading-box {
+  background: var(--panel);
+  border-radius: 14px;
+  padding: 28px 34px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  max-width: 340px;
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  margin: 0 auto 14px;
+  border: 4px solid var(--accent-soft);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-title {
+  font-family: Georgia, serif;
+  font-size: 19px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.loading-note { color: var(--muted); font-size: 13px; }
+
+.limited { padding: 48px 0 60px; }
+
 .error-note {
   margin: 14px 0 0;
   font-size: 13px;

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<section class="limited">
+  <p class="eyebrow">Пауза</p>
+  <h1 class="page-title">{{ title }}</h1>
+  <p class="lead small">{{ message }}</p>
+  {% if retry_after %}
+    <p class="lead small">Повторите попытку примерно через {{ retry_after }} с.</p>
+  {% endif %}
+  <p><a class="btn" href="/">Вернуться к поиску</a></p>
+</section>
+{% endblock %}

@@ -10,7 +10,7 @@
   </p>
 
   <form class="search" action="/search" method="get">
-    <input type="search" name="q" placeholder="Опишите ситуацию или введите номер статьи" autofocus>
+    <input type="search" name="q" maxlength="500" placeholder="Опишите ситуацию или введите номер статьи" autofocus>
     <button type="submit" formaction="/ask" class="btn btn-explain">✦ Объяснить простыми словами</button>
     <button type="submit" name="style" value="pro" class="btn ghost">Справочно</button>
   </form>

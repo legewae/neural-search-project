@@ -4,7 +4,7 @@
 
 {% block content %}
 <form class="search compact" action="/search" method="get">
-  <input type="search" name="q" value="{{ query }}">
+  <input type="search" name="q" maxlength="500" value="{{ query }}">
   <input type="hidden" name="mode" value="{{ mode }}">
   <input type="hidden" name="style" value="{{ style }}">
   <input type="hidden" name="code" value="{{ code }}">

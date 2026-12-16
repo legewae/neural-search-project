@@ -13,7 +13,7 @@
   </p>
 
   <form class="search" action="/ask" method="get">
-    <input type="search" name="q" placeholder="Например: попал в ДТП, погиб человек" autofocus>
+    <input type="search" name="q" maxlength="500" placeholder="Например: попал в ДТП, погиб человек" autofocus>
     <button type="submit" class="btn">Объяснить</button>
   </form>
 
@@ -25,7 +25,7 @@
   </div>
 {% else %}
   <form class="search compact" action="/ask" method="get">
-    <input type="search" name="q" value="{{ query }}">
+    <input type="search" name="q" maxlength="500" value="{{ query }}">
     <button type="submit" class="btn">Объяснить</button>
   </form>
 

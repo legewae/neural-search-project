@@ -28,5 +28,63 @@
       <p>Проверяйте актуальную редакцию по ссылке на источник.</p>
     </div>
   </footer>
+
+  <div id="loading-overlay" class="loading-overlay" hidden>
+    <div class="loading-box" role="status" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <div class="loading-title" id="loading-title">Модель готовит ответ…</div>
+      <div class="loading-note" id="loading-note">Обычно это занимает 5–10 секунд</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var overlay = document.getElementById("loading-overlay");
+      var title = document.getElementById("loading-title");
+      var note = document.getElementById("loading-note");
+
+      function show(message, hint) {
+        if (!overlay) return;
+        title.textContent = message;
+        note.textContent = hint;
+        overlay.hidden = false;
+      }
+
+      function hide() {
+        if (overlay) overlay.hidden = true;
+      }
+
+      document.addEventListener("submit", function (event) {
+        var form = event.target;
+        if (!form || !form.classList || !form.classList.contains("search")) return;
+        var submitter = event.submitter;
+        var target =
+          (submitter && submitter.getAttribute("formaction")) ||
+          form.getAttribute("action") ||
+          "";
+        var explain = target.indexOf("/ask") !== -1;
+
+        form.querySelectorAll("button").forEach(function (button) {
+          button.disabled = true;
+        });
+        if (submitter) {
+          submitter.textContent = explain ? "Готовим объяснение…" : "Ищем…";
+        }
+        if (explain) {
+          show("Модель готовит ответ…", "Обычно это занимает 5–10 секунд");
+        } else {
+          show("Ищем по корпусу…", "Обычно меньше секунды");
+        }
+      });
+
+      document.addEventListener("click", function (event) {
+        var link = event.target.closest ? event.target.closest("a.btn-explain") : null;
+        if (!link) return;
+        show("Модель готовит ответ…", "Обычно это занимает 5–10 секунд");
+      });
+
+      window.addEventListener("pageshow", hide);
+    })();
+  </script>
 </body>
 </html>
