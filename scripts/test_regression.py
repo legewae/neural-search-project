@@ -37,6 +37,19 @@ CASES = [
     ("что такое крупный размер", {"term-krupny-razmer"}, "hybrid"),
     ("украл шоколадку в магазине 1", {"koap-7-27", "guide-theft-or-petty"}, "neural"),
     ("украл шоколадку в магазине 1", {"koap-7-27", "guide-theft-or-petty"}, "bm25"),
+    ("стащил шоколадку", {"koap-7-27", "guide-theft-or-petty"}, "hybrid"),
+    ("отобрал телефон на улице", {"uk-161", "guide-robbery"}, "hybrid"),
+    ("напал с ножом", {"uk-162", "guide-robbery"}, "hybrid"),
+    ("нашли наркотики", {"uk-228", "guide-drugs"}, "hybrid"),
+    ("продал наркотики", {"uk-228-1", "guide-drugs"}, "hybrid"),
+    ("ударил полицейского", {"uk-318", "guide-authority-violence"}, "hybrid"),
+    ("оскорбил полицейского", {"uk-319", "guide-authority-violence"}, "hybrid"),
+    ("не платит алименты", {"uk-157"}, "hybrid"),
+    ("угнал машину", {"uk-166"}, "hybrid"),
+    ("пьяный за рулем", {"koap-12-8", "guide-drunk-driving"}, "hybrid"),
+    ("мошенники обманули", {"uk-159", "guide-fraud"}, "hybrid"),
+    ("угрожал убийством", {"uk-119", "guide-threat"}, "hybrid"),
+    ("сломал чужую машину", {"uk-167", "uk-168"}, "hybrid"),
 ]
 
 

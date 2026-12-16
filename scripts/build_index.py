@@ -30,7 +30,10 @@ def main() -> int:
     print(f"модель: {embedder.model_name}")
     index = VectorIndex.build(documents, embedder)
     index.save()
-    print(f"векторов: {len(index.doc_ids)}, размерность: {index.vectors.shape[1]}")
+    print(
+        f"векторов: {len(index.doc_ids)} (документов {len(documents)}), "
+        f"размерность: {index.vectors.shape[1]}"
+    )
     print(f"время: {time.time() - started:.1f} c")
     return 0
 

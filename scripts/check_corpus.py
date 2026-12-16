@@ -34,9 +34,10 @@ def load(directory: Path) -> list[tuple[Path, dict]]:
     return items
 
 
-def check_articles() -> tuple[list[str], dict[str, int]]:
+def check_articles() -> tuple[list[str], dict[str, int], int]:
     errors: list[str] = []
     counts: dict[str, int] = {}
+    with_aliases = 0
     articles = load(ARTICLES)
     seen_ids: set[str] = set()
     seen_numbers: set[tuple[str, str]] = set()
@@ -66,6 +67,15 @@ def check_articles() -> tuple[list[str], dict[str, int]]:
         if not str(item.get("source_url", "")).startswith("https://www.consultant.ru/"):
             errors.append(f"{path.name}: source_url не на КонсультантПлюс")
 
+        aliases = item.get("aliases")
+        if aliases is not None:
+            if not isinstance(aliases, list) or not all(
+                isinstance(alias, str) and alias.strip() for alias in aliases
+            ):
+                errors.append(f"{path.name}: aliases должен быть списком непустых строк")
+            elif aliases:
+                with_aliases += 1
+
         parts = item.get("parts") or []
         if not isinstance(parts, list):
             errors.append(f"{path.name}: parts не список")
@@ -81,7 +91,7 @@ def check_articles() -> tuple[list[str], dict[str, int]]:
         if not parts:
             errors.append(f"{path.name}: нет ни одной части")
 
-    return errors, counts
+    return errors, counts, with_aliases
 
 
 def check_guides(article_ids: set[str]) -> tuple[list[str], int]:
@@ -120,7 +130,7 @@ def main() -> int:
     except Exception:  # noqa: BLE001
         pass
 
-    article_errors, counts = check_articles()
+    article_errors, counts, with_aliases = check_articles()
     article_ids = {item["id"] for _, item in load(ARTICLES) if item.get("id")}
     guide_errors, guides_total = check_guides(article_ids)
     glossary_errors, glossary_total = check_glossary(article_ids)
@@ -129,6 +139,7 @@ def main() -> int:
     print(f"статей: {total_articles}")
     for code, number in sorted(counts.items()):
         print(f"  {code}: {number}")
+    print(f"с алиасами: {with_aliases} из {total_articles}")
     print(f"разборов: {guides_total}")
     print(f"терминов: {glossary_total}")
 
