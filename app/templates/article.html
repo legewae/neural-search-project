@@ -11,11 +11,11 @@
     <h1>{{ meta.title }}</h1>
     <p class="muted">Редакция от {{ meta.redaction }}</p>
     <div class="links">
-      <a class="link-btn" href="{{ meta.source_url }}" target="_blank" rel="noopener">Источник</a>
+      <a class="btn btn-explain" href="/explain/{{ doc.id }}">✦ Объяснить простыми словами</a>
+      <a class="link-btn ghost" href="{{ meta.source_url }}" target="_blank" rel="noopener">Источник</a>
       {% if meta.official_url %}
         <a class="link-btn ghost" href="{{ meta.official_url }}" target="_blank" rel="noopener">Официальный текст</a>
       {% endif %}
-      <a class="link-btn ghost" href="/explain/{{ doc.id }}">Объяснить простыми словами</a>
     </div>
   </header>
 

@@ -11,9 +11,12 @@
 
   <form class="search" action="/search" method="get">
     <input type="search" name="q" placeholder="Опишите ситуацию или введите номер статьи" autofocus>
-    <button type="submit" name="style" value="pro" class="btn">Справочно</button>
-    <button type="submit" formaction="/ask" class="btn ghost">Простыми словами</button>
+    <button type="submit" formaction="/ask" class="btn btn-explain">✦ Объяснить простыми словами</button>
+    <button type="submit" name="style" value="pro" class="btn ghost">Справочно</button>
   </form>
+  <p class="search-hint">
+    «Объяснить» — найдём нормы и объясним их простыми словами со ссылками на статьи.
+  </p>
 
   <div class="chips">
     <span class="chips-label">Например:</span>

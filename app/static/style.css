@@ -140,6 +140,18 @@ h1, h2, h3, .brand { font-family: Georgia, "Times New Roman", serif; }
 
 .btn.ghost:hover { border-color: var(--accent); }
 
+a.btn { display: inline-block; text-decoration: none; line-height: 1.2; }
+
+.btn-explain {
+  background: linear-gradient(135deg, #1f4e79 0%, #b08d57 100%);
+  box-shadow: 0 2px 12px rgba(31, 78, 121, 0.28);
+}
+
+.btn-explain:hover { background: linear-gradient(135deg, #173d5f 0%, #9a7847 100%); }
+
+.search-hint { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+.cta-row { margin: 0 0 16px; }
+
 /* чипы */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .chips-label { color: var(--muted); font-size: 14px; }
@@ -293,6 +305,61 @@ h1, h2, h3, .brand { font-family: Georgia, "Times New Roman", serif; }
 .answer-body p { margin: 0 0 10px; }
 .answer-body ul, .answer-body ol { margin: 0 0 12px; padding-left: 22px; }
 .answer-body li { margin-bottom: 6px; }
+.answer-body h2, .answer-body h3, .answer-body h4 {
+  font-family: Georgia, serif;
+  margin: 18px 0 8px;
+  line-height: 1.25;
+}
+.answer-body h2 { font-size: 20px; }
+.answer-body h3 { font-size: 18px; }
+.answer-body h4 { font-size: 16px; }
+.answer-body blockquote {
+  margin: 0 0 10px;
+  padding: 8px 14px;
+  border-left: 3px solid var(--gold);
+  background: var(--bg);
+  color: #57534e;
+}
+.answer-body code {
+  background: var(--accent-soft);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+.answer-body hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+
+.cites { white-space: nowrap; }
+
+.cite {
+  display: inline-block;
+  margin: 0 1px;
+  padding: 0 5px;
+  font-size: 0.85em;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 5px;
+  text-decoration: none;
+  vertical-align: 1px;
+}
+
+.cite:hover { background: var(--accent); color: #fff; }
+
+.cite-missing { color: var(--muted); font-size: 0.85em; }
+
+.source-num {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sources-hint { color: var(--muted); font-size: 13px; margin: -6px 0 12px; }
 
 .error-note {
   margin: 14px 0 0;

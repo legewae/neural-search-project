@@ -171,7 +171,7 @@ def ask_page(request: Request, q: str = ""):
         "answer.html",
         {
             "query": query,
-            "answer_html": md_to_html(result.text),
+            "answer_html": md_to_html(result.text, result.sources),
             "mode": result.mode,
             "sources": result.sources,
             "error": result.error,
@@ -194,7 +194,7 @@ def explain_page(request: Request, doc_id: str):
         "answer.html",
         {
             "query": query,
-            "answer_html": md_to_html(result.text),
+            "answer_html": md_to_html(result.text, result.sources),
             "mode": result.mode,
             "sources": result.sources,
             "error": result.error,

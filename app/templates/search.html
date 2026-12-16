@@ -40,9 +40,9 @@
 </div>
 
 {% if hits %}
-  <p class="found">
-    Найдено: {{ hits|length }}
-    <a class="ask-link" href="/ask?q={{ query|urlencode }}">Объяснить простыми словами</a>
+  <p class="found">Найдено: {{ hits|length }}</p>
+  <p class="cta-row">
+    <a class="btn btn-explain" href="/ask?q={{ query|urlencode }}">✦ Объяснить простыми словами</a>
   </p>
   {% for hit in hits %}
     <article class="card">

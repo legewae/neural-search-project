@@ -46,9 +46,11 @@
   {% if sources %}
     <section class="sources">
       <h2>Источники</h2>
+      <p class="sources-hint">Числа в квадратных скобках в тексте ответа — ссылки на эти источники.</p>
       {% for source in sources %}
         <article class="card">
           <div class="card-meta">
+            <span class="source-num">{{ loop.index }}</span>
             {% if source.kind == 'article' %}
               <span class="badge">Статья</span>
             {% elif source.kind == 'guide' %}
