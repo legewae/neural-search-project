@@ -66,6 +66,7 @@ class Searcher:
         embedder=None,
         bm25: BM25 | None = None,
         bm25_weight: float = 0.5,
+        alias_penalty: float = 0.03,
     ) -> None:
         self.documents = documents
         self.by_id = {document.id: document for document in documents}
@@ -74,6 +75,9 @@ class Searcher:
         self.embedder = embedder
         self.bm25 = bm25 or BM25([chunk.text for chunk in self.chunks])
         self.bm25_weight = bm25_weight
+        self.alias_penalty = alias_penalty
+        if self.index is not None:
+            self.index.alias_penalty = alias_penalty
 
     # --- ранжирование на уровне документов ---
 

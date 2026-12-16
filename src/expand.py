@@ -1,55 +1,53 @@
 """Расширение бытовых запросов юридическими терминами.
 
-Пользователь пишет «украл», «пьяный за рулём», «отобрал» — в кодексах таких
-слов нет. Добавляем к запросу термины, которые встречаются в статьях.
+Словарь лежит в data/synonyms.yaml: если запрос содержит бытовое слово или
+фразу из patterns, к запросу добавляется expansion. Совпадение ищется без
+учёта регистра, окончаний и разницы ё/е.
 """
 
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
-# (регулярка по запросу, что добавить к запросу)
-RULES: list[tuple[str, str]] = [
-    (r"\bукрал\w*", "кража мелкое хищение тайное хищение чужого имущества"),
-    (r"\bстащил\w*", "кража мелкое хищение"),
-    (r"\bсвистнул\w*", "кража мелкое хищение"),
-    (r"\bспёр\w*", "кража"),
-    (r"\bпьян\w*", "состояние опьянения"),
-    (r"\bза рул[её]м\b", "управление транспортным средством"),
-    (r"\bсел за руль\b", "управление транспортным средством"),
-    (r"\bбез прав\b", "не имеющим права управления транспортным средством"),
-    (r"\bсбил\w*", "нарушение правил дорожного движения повлекшее"),
-    (r"\bубил\w*", "убийство"),
-    (r"\bударил\w*", "побои"),
-    (r"\bизбил\w*", "побои"),
-    (r"\bдрак\w*", "побои"),
-    (r"\bугрожал\w*", "угроза убийством"),
-    (r"\bотобрал\w*", "грабёж открытое хищение"),
-    (r"\bотнял\w*", "грабёж открытое хищение"),
-    (r"\bвырвал\w*", "грабёж открытое хищение"),
-    (r"\bобманул\w*", "мошенничество"),
-    (r"\bмошенник\w*", "мошенничество"),
-    (r"\bугнал\w*", "неправомерное завладение автомобилем без цели хищения"),
-    (r"\bугон\w*", "неправомерное завладение автомобилем"),
-    (r"\bнаркотик\w*", "наркотические средства"),
-    (r"\bпродал\w*", "сбыт"),
-    (r"\bне заплатил\w*", "неуплата административного штрафа"),
-    (r"\bоскорбил\w*", "оскорбление"),
-    (r"\bполицейск\w*", "представитель власти"),
-    (r"\bсотрудник\w* полиции", "представитель власти"),
-    (r"\bвыпил\w*", "распитие алкогольной продукции"),
-    (r"\bизнасиловал\w*", "изнасилование"),
-    (r"\bсломал\w*", "умышленное уничтожение повреждение имущества"),
-    (r"\bподж[её]г\w*", "умышленное уничтожение имущества"),
-]
+import yaml
+
+BASE = Path(__file__).resolve().parent.parent
+SYNONYMS_FILE = BASE / "data" / "synonyms.yaml"
+
+
+def _normalize(text: str) -> str:
+    return text.lower().replace("ё", "е")
+
+
+def _pattern_regex(pattern: str) -> re.Pattern:
+    tokens = _normalize(pattern).split()
+    parts = [re.escape(token) + r"\w*" for token in tokens]
+    return re.compile(r"(?<!\w)" + r"\s+".join(parts) + r"(?!\w)")
+
+
+def _load_rules() -> list[tuple[re.Pattern, str]]:
+    if not SYNONYMS_FILE.exists():
+        return []
+    data = yaml.safe_load(SYNONYMS_FILE.read_text(encoding="utf-8")) or []
+    rules: list[tuple[re.Pattern, str]] = []
+    for item in data:
+        expansion = item.get("expansion", "").strip()
+        for pattern in item.get("patterns", []):
+            rules.append((_pattern_regex(str(pattern)), expansion))
+    return rules
+
+
+RULES = _load_rules()
 
 
 def expand_query(query: str) -> str:
     """Дописывает к запросу юридические термины, если сработало правило."""
+    normalized = _normalize(query)
     additions: list[str] = []
     seen: set[str] = set()
-    for pattern, expansion in RULES:
-        if re.search(pattern, query, re.IGNORECASE) and expansion not in seen:
+    for regex, expansion in RULES:
+        if expansion and expansion not in seen and regex.search(normalized):
             seen.add(expansion)
             additions.append(expansion)
     if not additions:

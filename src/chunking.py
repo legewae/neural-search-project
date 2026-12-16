@@ -22,6 +22,7 @@ class Chunk:
 
 def chunk_article(document: Document) -> list[Chunk]:
     meta = document.meta
+    aliases = " ".join(str(alias) for alias in (meta.get("aliases") or []))
     head = f"{meta['code']}, статья {meta['article']}. {meta['title']}."
     chunks: list[Chunk] = []
 
@@ -34,6 +35,7 @@ def chunk_article(document: Document) -> list[Chunk]:
                 f"Часть {number}.",
                 part.get("disposition", ""),
                 part.get("sanction", ""),
+                aliases,
             )
             if piece
         )
@@ -53,7 +55,7 @@ def chunk_article(document: Document) -> list[Chunk]:
                 id=f"{document.id}#notes",
                 doc_id=document.id,
                 kind="notes",
-                text=f"{head} Примечания. {meta['notes']}",
+                text=f"{head} Примечания. {meta['notes']} {aliases}".strip(),
             )
         )
 
@@ -62,7 +64,10 @@ def chunk_article(document: Document) -> list[Chunk]:
 
 def chunk_guide(document: Document) -> list[Chunk]:
     steps = " ".join(document.meta.get("steps", []))
+    aliases = " ".join(str(alias) for alias in (document.meta.get("aliases") or []))
     text = f"{document.title}. {document.meta.get('summary', '')}. {steps}"
+    if aliases:
+        text = f"{text}. {aliases}"
     return [Chunk(id=f"{document.id}#0", doc_id=document.id, kind="guide", text=text)]
 
 
