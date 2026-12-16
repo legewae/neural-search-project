@@ -30,9 +30,11 @@ LLM: `routerai.ru`, OpenAI-совместимый API, модель `deepseek/de
 ## Как работает поиск
 
 Подробно и простыми словами — [docs/how-search-works.md](docs/how-search-works.md).
-Коротко: запрос превращается в вектор моделью `e5-large`, сравнивается с
-векторами документов по косинусной близости; параллельно работает BM25 по
-словам; результаты объединяются алгоритмом RRF.
+Коротко: запрос расширяется юридическими терминами («украл» → «кража мелкое
+хищение»), превращается в вектор моделью `e5-large` с обязательными префиксами
+`query:`/`passage:` и сравнивается с векторами документов по косинусной
+близости; параллельно работает BM25 по словам; результаты объединяются
+алгоритмом RRF.
 
 ## Скриншоты
 
@@ -50,9 +52,9 @@ LLM: `routerai.ru`, OpenAI-совместимый API, модель `deepseek/de
 
 | метод | recall@5 | MRR |
 |---|---|---|
-| neural (e5-large) | 0.850 | 0.790 |
-| bm25 | 0.662 | 0.670 |
-| **hybrid (RRF)** | **0.863** | **0.817** |
+| neural (e5-large) | 0.938 | 0.854 |
+| bm25 | 0.887 | 0.784 |
+| **hybrid (RRF)** | **0.963** | **0.900** |
 
 Почему выбрана e5-large, а не MiniLM или mpnet — [docs/model-comparison.md](docs/model-comparison.md).
 
@@ -85,6 +87,7 @@ Copy-Item .env.example .env            # вписать LLM_API_KEY
 
 ```powershell
 .venv\Scripts\python.exe scripts\evaluate.py
+.venv\Scripts\python.exe scripts\test_regression.py
 ```
 
 Веб-сайт:
