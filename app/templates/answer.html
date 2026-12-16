@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Объяснение — Норма{% endblock %}
+
+{% block content %}
+<p class="crumbs"><a href="/">Поиск</a> / Объяснение</p>
+
+{% if not query %}
+  <h1 class="page-title">Объяснить простыми словами</h1>
+  <p class="lead small">
+    Задайте вопрос — «Норма» найдёт нормы и объяснит их простыми словами.
+    Ответ опирается только на найденные статьи.
+  </p>
+
+  <form class="search" action="/ask" method="get">
+    <input type="search" name="q" placeholder="Например: попал в ДТП, погиб человек" autofocus>
+    <button type="submit" class="btn">Объяснить</button>
+  </form>
+
+  <div class="chips">
+    <span class="chips-label">Например:</span>
+    {% for example in examples %}
+      <a class="chip" href="/ask?q={{ example|urlencode }}">{{ example }}</a>
+    {% endfor %}
+  </div>
+{% else %}
+  <form class="search compact" action="/ask" method="get">
+    <input type="search" name="q" value="{{ query }}">
+    <button type="submit" class="btn">Объяснить</button>
+  </form>
+
+  <article class="answer-card">
+    <div class="card-meta">
+      {% if mode == 'llm' %}
+        <span class="badge">Объяснение модели</span>
+      {% else %}
+        <span class="badge badge-guide">Ответ по статье</span>
+      {% endif %}
+    </div>
+    <div class="answer-body">{{ answer_html|safe }}</div>
+    {% if error %}
+      <p class="error-note">Модель недоступна, показан ответ по статье. {{ error }}</p>
+    {% endif %}
+  </article>
+
+  {% if sources %}
+    <section class="sources">
+      <h2>Источники</h2>
+      {% for source in sources %}
+        <article class="card">
+          <div class="card-meta">
+            {% if source.kind == 'article' %}
+              <span class="badge">Статья</span>
+            {% elif source.kind == 'guide' %}
+              <span class="badge badge-guide">Разбор</span>
+            {% else %}
+              <span class="badge badge-term">Термин</span>
+            {% endif %}
+          </div>
+          <h2><a href="/doc/{{ source.doc_id }}">{{ source.title }}</a></h2>
+          <p class="snippet">{{ source.snippet }}</p>
+        </article>
+      {% endfor %}
+    </section>
+  {% endif %}
+
+  <p class="disclaimer">
+    Справочная информация. Не является юридической консультацией.
+    Проверьте актуальную редакцию по ссылке на источник.
+  </p>
+{% endif %}
+{% endblock %}

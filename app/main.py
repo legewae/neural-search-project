@@ -17,6 +17,8 @@ sys.path.insert(0, str(BASE))
 from src.corpus import load_documents  # noqa: E402
 from src.embeddings import Embedder  # noqa: E402
 from src.index import VectorIndex  # noqa: E402
+from src.rag import explain  # noqa: E402
+from src.render import md_to_html  # noqa: E402
 from src.search import Searcher  # noqa: E402
 
 STATE: dict = {}
@@ -148,6 +150,56 @@ def doc_page(request: Request, doc_id: str):
     template_name = "guide.html" if document.type == "guide" else "glossary.html"
     return templates.TemplateResponse(
         request, template_name, {"doc": document, "meta": document.meta, "related": related}
+    )
+
+
+@app.get("/ask", response_class=HTMLResponse)
+def ask_page(request: Request, q: str = ""):
+    query = q.strip()
+    if not query:
+        return templates.TemplateResponse(
+            request, "answer.html", {"query": "", "examples": EXAMPLES}
+        )
+
+    hits = STATE["searcher"].search(query, mode="hybrid", k=5)
+    documents = [
+        STATE["by_id"][hit.doc_id] for hit in hits if hit.doc_id in STATE["by_id"]
+    ]
+    result = explain(query, documents)
+    return templates.TemplateResponse(
+        request,
+        "answer.html",
+        {
+            "query": query,
+            "answer_html": md_to_html(result.text),
+            "mode": result.mode,
+            "sources": result.sources,
+            "error": result.error,
+            "examples": EXAMPLES,
+        },
+    )
+
+
+@app.get("/explain/{doc_id}", response_class=HTMLResponse)
+def explain_page(request: Request, doc_id: str):
+    document = STATE["by_id"].get(doc_id)
+    if document is None:
+        return templates.TemplateResponse(
+            request, "not_found.html", {"doc_id": doc_id}, status_code=404
+        )
+    query = f"Объясни простыми словами: {document.title}"
+    result = explain(query, [document])
+    return templates.TemplateResponse(
+        request,
+        "answer.html",
+        {
+            "query": query,
+            "answer_html": md_to_html(result.text),
+            "mode": result.mode,
+            "sources": result.sources,
+            "error": result.error,
+            "examples": EXAMPLES,
+        },
     )
 
 

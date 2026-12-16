@@ -270,6 +270,40 @@ h1, h2, h3, .brand { font-family: Georgia, "Times New Roman", serif; }
 
 .empty { color: var(--muted); padding: 30px 0 60px; }
 
+.ask-link {
+  margin-left: 14px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ask-link:hover { text-decoration: underline; }
+
+/* ответ RAG */
+.answer-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin: 18px 0 26px;
+}
+
+.answer-body p { margin: 0 0 10px; }
+.answer-body ul, .answer-body ol { margin: 0 0 12px; padding-left: 22px; }
+.answer-body li { margin-bottom: 6px; }
+
+.error-note {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.sources h2 { font-size: 20px; margin: 0 0 12px; }
+
 /* документ */
 .crumbs { color: var(--muted); font-size: 13px; margin: 26px 0 10px; }
 .crumbs a { color: var(--muted); text-decoration: none; }
