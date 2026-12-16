@@ -9,9 +9,19 @@
 ## Статус
 
 В разработке. Готовы корпус (176 документов), поиск (BM25, нейронный, гибрид),
-оценка качества и сайт: главная, выдача, страницы статей и разборов, каталог.
-Следующий этап — RAG и объяснения простыми словами.
+оценка качества, сайт и RAG: страницы `/ask` и `/explain/{id}`.
+Следующий этап — агент с уточняющими вопросами (опционально).
 Полный план — [docs/work-plan.md](docs/work-plan.md).
+
+## RAG: объяснения простыми словами
+
+- `/ask?q=…` — поиск находит топ-5 документов, LLM объясняет их простыми словами
+  со ссылками `[n]` на источники;
+- `/explain/{id}` — объяснение конкретной статьи;
+- без ключа API или при ошибке работает откат: ответ по полям статьи.
+
+LLM: `routerai.ru`, OpenAI-совместимый API, модель `deepseek/deepseek-chat-v3.1`.
+Ключ хранится в `.env` (в git не попадает). Подробно — [docs/rag.md](docs/rag.md).
 
 ## Как работает поиск
 
@@ -27,6 +37,8 @@
 ![Выдача по номеру статьи](docs/screenshots/search.png)
 
 ![Страница статьи](docs/screenshots/article.png)
+
+![Ответ простыми словами](docs/screenshots/answer.png)
 
 ## Результаты
 
@@ -53,6 +65,7 @@
 ```powershell
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env            # вписать LLM_API_KEY
 .venv\Scripts\python.exe scripts\build_index.py   # скачает модель ~2.2 ГБ
 ```
 
