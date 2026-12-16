@@ -28,12 +28,22 @@ class Embedder:
     def __init__(self, model_name: str = DEFAULT_MODEL) -> None:
         self.model_name = model_name
         self._model = TextEmbedding(model_name=model_name)
+        # Для e5-моделей fastembed не добавляет префиксы сам, а они обязательны.
+        self._e5 = "e5" in model_name.lower()
+
+    def _prefix(self, texts: list[str], kind: str) -> list[str]:
+        if not self._e5:
+            return texts
+        prefix = f"{kind}: "
+        return [text if text.startswith(prefix) else prefix + text for text in texts]
 
     def embed_passages(self, texts: list[str]) -> np.ndarray:
         method = getattr(self._model, "passage_embed", None) or self._model.embed
-        vectors = [np.asarray(vector, dtype=np.float32) for vector in method(list(texts))]
+        texts = self._prefix(list(texts), "passage")
+        vectors = [np.asarray(vector, dtype=np.float32) for vector in method(texts)]
         return np.vstack(vectors)
 
     def embed_query(self, text: str) -> np.ndarray:
         method = getattr(self._model, "query_embed", None) or self._model.embed
-        return np.asarray(next(iter(method([text]))), dtype=np.float32)
+        prepared = self._prefix([text], "query")
+        return np.asarray(next(iter(method(prepared))), dtype=np.float32)

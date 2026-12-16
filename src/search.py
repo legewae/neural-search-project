@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from .bm25 import BM25
 from .chunking import build_chunks
 from .corpus import Document
+from .expand import expand_query
 
 NUMBER_WORDS = {"ст", "статья", "ук", "коап", "рф", "ч", "часть", "кодекс", "кодекса"}
 
@@ -105,10 +106,13 @@ class Searcher:
         lexical: list[tuple[str, float]] = []
         snippets: dict[str, object] = {}
 
+        number_query = is_number_query(query)
+        search_query = query if number_query else expand_query(query)
+
         if mode in ("neural", "hybrid"):
-            neural = self.neural_ranking(query)
+            neural = self.neural_ranking(search_query)
         if mode in ("bm25", "hybrid"):
-            lexical, snippets = self.bm25_ranking(query)
+            lexical, snippets = self.bm25_ranking(search_query)
         if mode not in ("neural", "bm25", "hybrid"):
             raise ValueError("mode должен быть neural, bm25 или hybrid")
 
@@ -125,7 +129,6 @@ class Searcher:
             ranking = sorted(scores.items(), key=lambda item: item[1], reverse=True)
 
         hits: list[Hit] = []
-        number_query = is_number_query(query)
         if number_query:
             numbers = set(re.findall(r"\d+(?:\.\d+)*", query))
             exact = [
