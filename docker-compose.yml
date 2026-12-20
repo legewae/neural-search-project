@@ -1,0 +1,22 @@
+services:
+  norma:
+    build: .
+    image: norma:latest
+    ports:
+      - "8765:8765"
+    environment:
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://routerai.ru/api/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-deepseek/deepseek-chat-v3.1}
+      LLM_RATE_LIMIT: ${LLM_RATE_LIMIT:-8}
+      LLM_RATE_WINDOW: ${LLM_RATE_WINDOW:-300}
+      LLM_RATE_INTERVAL: ${LLM_RATE_INTERVAL:-2}
+    volumes:
+      # модель (~2.2 ГБ) и индекс переживают перезапуск контейнера
+      - fastembed_cache:/app/fastembed_cache
+      - artifacts:/app/artifacts
+    restart: unless-stopped
+
+volumes:
+  fastembed_cache:
+  artifacts:

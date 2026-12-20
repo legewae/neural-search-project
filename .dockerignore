@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.git/
+.gitignore
+.env
+tmp/
+fastembed_cache/
+.hf_cache/
+artifacts/
+data/raw/
+docs/
+tests/
+*.md
